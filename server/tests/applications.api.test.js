@@ -99,6 +99,43 @@ describe('POST /api/applications', () => {
   });
 });
 
+describe('POST /api/applications - followUpDate', () => {
+  it('creates an application with followUpDate set to a valid date', async () => {
+    const res = await request(app).post('/api/applications').send(
+      valid({ followUpDate: '2025-06-15' })
+    ).expect(201);
+    assert.equal(res.body.data.followUpDate.slice(0, 10), '2025-06-15');
+    assert.equal(await Application.countDocuments(), 1);
+  });
+
+  it('rejects an impossible followUpDate with 400', async () => {
+    const res = await request(app)
+      .post('/api/applications')
+      .send({ company: 'A', role: 'B', followUpDate: '2024-02-31' })
+      .expect(400);
+    assert.ok(res.body.error.details.followUpDate);
+  });
+
+  it('allows empty/null followUpDate (no date stored)', async () => {
+    const res = await request(app).post('/api/applications').send({
+      company: 'A', role: 'B', followUpDate: '',
+    }).expect(201);
+    assert.equal(res.body.data.followUpDate, null);
+  });
+
+  it('updates followUpDate on PATCH', async () => {
+    const [doc] = await seed([{ company: 'Acme', role: 'Dev' }]);
+    const res = await request(app).patch(`/api/applications/${doc.id}`).send({ followUpDate: '2025-07-01' }).expect(200);
+    assert.equal(res.body.data.followUpDate.slice(0, 10), '2025-07-01');
+  });
+
+  it('clears followUpDate by setting null on PATCH', async () => {
+    const [doc] = await seed([{ company: 'Acme', role: 'Dev', followUpDate: '2025-05-20' }]);
+    const res = await request(app).patch(`/api/applications/${doc.id}`).send({ followUpDate: null }).expect(200);
+    assert.equal(res.body.data.followUpDate, null);
+  });
+});
+
 describe('GET /api/applications', () => {
   it('returns an empty page when there is no data', async () => {
     const res = await request(app).get('/api/applications').expect(200);
