@@ -69,6 +69,21 @@ describe('validateApplicationInput (create)', () => {
     assert.equal(value.appliedDate, null);
   });
 
+  it('accepts a valid followUpDate and rejects impossible ones', () => {
+    const ok = validateApplicationInput({ company: 'A', role: 'B', followUpDate: '2025-06-01' });
+    assert.ok(ok.value.followUpDate instanceof Date);
+
+    for (const bad of ['2024-02-31', '14/06/2025', 'tomorrow', 42]) {
+      const { errors } = validateApplicationInput({ company: 'A', role: 'B', followUpDate: bad });
+      assert.match(errors.followUpDate, /valid date/, String(bad));
+    }
+  });
+
+  it('treats null/empty followUpDate as "no date"', () => {
+    const { value } = validateApplicationInput({ company: 'A', role: 'B', followUpDate: null });
+    assert.equal(value.followUpDate, null);
+  });
+
   it('ignores unknown fields (mass-assignment protection)', () => {
     const { value } = validateApplicationInput({ company: 'A', role: 'B', _id: 'x', isAdmin: true });
     assert.deepEqual(Object.keys(value).sort(), ['company', 'role']);

@@ -14,6 +14,7 @@ const EMPTY = {
   jobUrl: '',
   appliedDate: '',
   notes: '',
+  followUpDate: '',
 };
 
 const fromApplication = (a) => ({
@@ -25,6 +26,7 @@ const fromApplication = (a) => ({
   jobUrl: a.jobUrl || '',
   appliedDate: toInputDate(a.appliedDate),
   notes: a.notes || '',
+  followUpDate: toInputDate(a.followUpDate),
 });
 
 // `onSubmit(payload)` must return a promise; it rejects with ApiError when the
@@ -56,6 +58,7 @@ export default function ApplicationForm({ application, onSubmit, onClose }) {
         role: values.role.trim(),
         // "" clears the date on the server; null is accepted there too
         appliedDate: values.appliedDate || null,
+        followUpDate: values.followUpDate || null,
       });
     } catch (err) {
       if (err instanceof ApiError && err.details) setErrors(err.details);
@@ -154,6 +157,14 @@ export default function ApplicationForm({ application, onSubmit, onClose }) {
           <textarea rows={3} value={values.notes} onChange={set('notes')} maxLength={LIMITS.notes} />,
           `${values.notes.length}/${LIMITS.notes}`
         )}
+
+        <div className="form__row">
+          {field(
+            'followUpDate',
+            'Follow-up date',
+            <input type="date" value={values.followUpDate} onChange={set('followUpDate')} />
+          )}
+        </div>
 
         <div className="form__actions">
           <button type="button" className="btn btn--ghost" onClick={onClose} disabled={saving}>

@@ -111,6 +111,17 @@ function validateApplicationInput(body, { partial = false } = {}) {
     }
   }
 
+    if (has(body, 'followUpDate')) {
+    const raw = body.followUpDate;
+    if (raw === null || raw === '') {
+      value.followUpDate = null;
+    } else {
+      const date = parseDate(raw);
+      if (date) value.followUpDate = date;
+      else errors.followUpDate = 'Follow-up date must be a valid date (YYYY-MM-DD)';
+    }
+  }
+
   if (partial && !hasErrors(errors) && Object.keys(value).length === 0) {
     errors.body = 'Provide at least one valid field to update';
   }

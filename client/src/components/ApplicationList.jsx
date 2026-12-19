@@ -11,6 +11,7 @@ export default function ApplicationList({ items, busyId, onStatusChange, onEdit,
             <th scope="col">Status</th>
             <th scope="col">Priority</th>
             <th scope="col">Applied</th>
+            <th scope="col">Follow-up</th>
             <th scope="col" className="table__actions">
               Actions
             </th>
@@ -54,6 +55,7 @@ export default function ApplicationList({ items, busyId, onStatusChange, onEdit,
                 <span className={`priority priority--${item.priority}`}>{item.priority}</span>
               </td>
               <td data-label="Applied">{formatDate(item.appliedDate)}</td>
+              <td data-label="Follow-up">{formatDate(item.followUpDate)}</td>
               <td data-label="Actions" className="table__actions">
                 <button type="button" className="btn btn--small" onClick={() => onEdit(item)}>
                   Edit
